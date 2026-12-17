@@ -104,7 +104,9 @@ def _systemd_unit_path() -> Path:
 def _install_systemd(interval_minutes: int) -> Tuple[bool, str]:
     unit_dir = _systemd_dir()
     unit_dir.mkdir(parents=True, exist_ok=True)
-    exe = " ".join(_watch_command(once=False))
+    import shlex
+
+    exe = shlex.join(_watch_command(once=False))
     unit = f"""[Unit]
 Description=GHAanchor - keep GitHub reachable without a proxy
 After=network-online.target
