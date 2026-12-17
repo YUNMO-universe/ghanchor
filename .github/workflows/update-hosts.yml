@@ -1,0 +1,42 @@
+name: Update GitHub hosts
+
+on:
+  schedule:
+    # 每周一 03:17 UTC 自动重测并更新静态 hosts
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-gh-hosts
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Probe GitHub edge IPs and export hosts
+        run: |
+          python -m ghanchor export-hosts --live --evolve --timeout 6 --limit 16 -o hosts/github.hosts
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- hosts/github.hosts; then
+            git add hosts/github.hosts
+            git commit -m "chore(hosts): weekly refresh $(date -u +%Y-%m-%d)"
+            git push
+          else
+            echo "hosts 未变化，跳过提交。"
+          fi

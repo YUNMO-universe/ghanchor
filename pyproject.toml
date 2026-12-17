@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghanchor"
+version = "1.0.0"
+description = "不挂代理，稳定连接 GitHub：DoH 防污染解析 + 真实 IP 探测 + hosts 保活 + 本地中继"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "GHAanchor Contributors" }]
+keywords = ["github", "hosts", "doh", "dns", "proxy", "china", "anti-dns-pollution"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: Proxy Servers",
+    "Topic :: System :: Networking",
+]
+
+[project.scripts]
+ghanchor = "ghanchor.cli:main"
+
+[tool.setuptools]
+packages = ["ghanchor"]

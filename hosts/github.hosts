@@ -1,0 +1,18 @@
+# GitHub Hosts — 由 GHAanchor 生成（初始种子 + GitHub Actions 每周自动重测更新）
+# 更新时间: 2026-12-17
+# 用法: 将下方条目追加到系统 hosts 文件末尾
+#   Windows: C:\Windows\System32\drivers\etc\hosts
+#   macOS/Linux: /etc/hosts
+# 注意: 静态列表是快照，IP 可能随后失效；长期稳定建议使用 ghanchor watch / service
+
+20.205.243.166   github.com
+20.205.243.166   www.github.com
+20.205.243.168   api.github.com
+20.205.243.165   codeload.github.com
+185.199.108.133  raw.githubusercontent.com
+185.199.108.133  gist.githubusercontent.com
+185.199.108.133  objects.githubusercontent.com
+185.199.108.133  release-assets.githubusercontent.com
+185.199.108.133  avatars.githubusercontent.com
+185.199.108.133  media.githubusercontent.com
+185.199.108.215  github.githubassets.com
