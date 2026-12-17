@@ -2,7 +2,7 @@
 
 > 不挂代理，让 GitHub 稳定连接。
 
-**GHAanchor** 是一个零依赖（纯 Python 标准库）的跨平台工具，把「防污染解析 → 真实 IP 探测 → hosts 保活 → 本地中继」串成一条完整链路：
+**GHAanchor** 是一个零依赖（纯 Python 标准库）的跨平台工具，并提供 **Windows 桌面独立版（单文件 exe，免安装 Python）**。它把「防污染解析 → 真实 IP 探测 → hosts 保活 → 本地中继」串成一条完整链路：
 
 - 用 **DoH** 绕过本地 DNS 污染，拿到 GitHub 域名的真实候选 IP；
 - 对每个候选 IP 做 **TCP + TLS 证书校验 + HTTP 响应** 三重探测，只采用真正可信的 GitHub 边缘节点；
@@ -67,7 +67,24 @@ GHAanchor 从不代理解密流量，也不把代码发给任何第三方节点�
 
 ---
 
-## 安装
+## 下载 Windows 独立软件（推荐）
+
+前往 [Releases](https://github.com/YUNMO-universe/ghanchor/releases/latest) 下载，无需安装 Python：
+
+| 文件 | 说明 |
+|---|---|
+| `GHAanchor.exe` | **桌面版**，双击即可运行；单文件便携，启动时自动申请管理员权限 |
+| `ghanchor-cli.exe` | 命令行版，适合脚本 / 计划任务 |
+| `GHAanchor-windows-x64.zip` | 便携压缩包（含以上两个程序、使用说明与 LICENSE） |
+
+![GHAanchor 桌面界面](assets/screenshot.png)
+
+桌面版内置能力：**一键优选并加速**（DoH 探测 → 写入 hosts）、**体检并修复**（健康检查 + 自动切换）、**还原系统**、**本地中继**开关、**Git 代理**开关、**开机自启**、每 60 秒后台守护，以及实时运行日志。
+
+> 首次运行若出现 Windows SmartScreen 提示（程序未做代码签名），点击「更多信息 → 仍要运行」即可。
+> Windows 7 不受支持；支持 Windows 10 / 11（x64）。
+
+## 从源码安装（CLI，Python 3.9+）
 
 要求：**Python 3.9+**（无需安装任何第三方依赖）。
 
@@ -77,9 +94,9 @@ cd ghanchor
 python -m pip install .
 ```
 
-安装后得到 `ghanchor` 命令；也可以不安装，直接在仓库目录用 `python -m ghanchor ...` 运行。
+安装后得到 `ghanchor` 命令；也可以不安装，直接在仓库目录用 `python -m ghanchor ...` 运行。运行 `ghanchor gui` 可打开与桌面版相同的图形界面。
 
-### Windows 一键脚本
+### Windows 一键脚本（源码安装）
 
 ```powershell
 git clone https://github.com/YUNMO-universe/ghanchor.git
@@ -87,7 +104,7 @@ cd ghanchor
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ```
 
-写入 hosts 与注册计划任务需要管理员权限：请右键「以管理员身份运行」PowerShell。
+写入 hosts 与注册计划任务需要管理员权限：请右键「以管理员身份运行」PowerShell；或直接使用上面的独立版 exe。
 
 ### Linux / macOS
 
@@ -189,6 +206,7 @@ sudo ghanchor up --no-relay      # 只用 hosts，不启动中继
 | `ghanchor up` | 一键：apply + relay + git on + watch |
 | `ghanchor export-hosts [-o FILE] [--live]` | 导出静态 hosts 列表（CI 周更用） |
 | `ghanchor service install\|uninstall\|status` | 注册/移除后台保活任务 |
+| `ghanchor gui` | 打开桌面图形界面（与 Windows 独立版相同） |
 
 通用探测参数：`--timeout 4`、`--samples 2`、`--workers 24`、`--limit 12`、`--no-doh`、`--evolve`、`--source <hosts URL>`。
 
@@ -215,7 +233,9 @@ ghanchor export-hosts --live --evolve -o hosts/github.hosts
 
 ### Windows
 
-- `apply` / `restore` / `watch` 修改 hosts 时需要**管理员权限**；
+- 推荐直接使用发布页的 **`GHAanchor.exe`**：单文件、免安装、内置图形界面，双击后自动申请管理员权限；
+- 桌面版关闭窗口后 hosts 记录会保留（维持加速），中继会随程序退出而停止；需要清理时点「还原系统」；
+- 源码方式运行时，`apply` / `restore` / `watch` 修改 hosts 需要**管理员权限**；
 - `ghanchor service install` 通过 `schtasks` 注册每 5 分钟运行一次的 `watch --once` 任务，任务名 `GHAanchorWatch`，使用 `pythonw.exe` 后台执行不弹窗；
 - 如遇「拒绝访问」，请确认终端是「以管理员身份运行」。
 
@@ -241,7 +261,7 @@ ghanchor export-hosts --live --evolve -o hosts/github.hosts
 - **不安装任何证书，不做 TLS 拦截**：hosts 与中继模式都只改变「连到哪个 IP」，证书校验始终由系统/浏览器/Git 完成；
 - **不修改系统代理设置**：`relay` 只监听 `127.0.0.1`，`git on` 只写 Git 的 per-URL 配置；
 - **不向第三方发送代码或凭据**：没有镜像站、没有云端节点；DoH 只发送域名查询；
-- **可审计**：全部代码约 2000 行纯标准库 Python，无二进制依赖；
+- **可审计**：全部代码约 2800 行纯标准库 Python，无第三方运行时依赖；
 - **可还原**：`ghanchor restore`、`ghanchor git off`、`ghanchor service uninstall` 覆盖全部改动。
 
 > 提示：hosts 方案依赖 GitHub 官方边缘节点的 IP 可达性。若你所在网络对 GitHub 做了 SNI 阻断或 IP 级封锁，hosts 与本地直连中继都无法绕过——这类情况需要的是真正的隧道代理，而非本项目声称的能力。
@@ -254,6 +274,7 @@ ghanchor export-hosts --live --evolve -o hosts/github.hosts
 ghanchor/
 ├── ghanchor/
 │   ├── cli.py        # 命令行入口与各子命令
+│   ├── gui.py        # 桌面图形界面（tkinter）
 │   ├── config.py     # 路径、目标域名表
 │   ├── dns.py        # DoH（JSON + RFC 8484 wire）
 │   ├── probe.py      # TCP / TLS / HTTP 探测与评分
@@ -263,10 +284,15 @@ ghanchor/
 │   ├── gitcfg.py     # Git per-URL 代理配置
 │   ├── service.py    # 计划任务 / systemd / LaunchAgent
 │   └── engine.py     # 选优、应用、健康检查、守护循环
+├── ghanchor_gui.py / ghanchor_cli.py   # PyInstaller 打包入口
+├── assets/           # 应用图标与界面截图
+├── packaging/        # PyInstaller spec 与 Windows 版本资源
 ├── tests/test_core.py
 ├── hosts/github.hosts            # 每周自动更新的静态列表
 ├── scripts/install.ps1, install.sh
-└── .github/workflows/update-hosts.yml
+└── .github/workflows/
+    ├── update-hosts.yml          # 每周重测并更新静态 hosts
+    └── build-windows.yml         # 构建 Windows 独立软件并发布 Release
 ```
 
 ## 开发与测试
@@ -275,6 +301,24 @@ ghanchor/
 python -m unittest discover -s tests -v
 python -m ghanchor doctor
 python -m ghanchor probe github.com api.github.com --samples 1
+python -m ghanchor gui              # 打开桌面界面（需要图形显示环境）
+```
+
+### 自行构建 Windows 独立软件
+
+推送到 `v*` 标签（或手动触发 `Build Windows standalone` 工作流）后，GitHub Actions 会在 `windows-latest` 上：
+
+1. 运行单元测试；
+2. 用 `pyinstaller packaging/GHAanchor.spec` 构建 `GHAanchor.exe`（GUI）和 `ghanchor-cli.exe`（CLI）；
+3. 校验 `ghanchor-cli.exe --version`、`GHAanchor.exe --smoke`；
+4. 打包 `GHAanchor-windows-x64.zip` 并发布到 Release。
+
+本地 Windows 构建：
+
+```powershell
+python -m pip install pyinstaller pillow
+pyinstaller --noconfirm --clean packaging\GHAanchor.spec
+# 产物位于 dist\GHAanchor.exe 与 dist\ghanchor-cli.exe
 ```
 
 ## 许可证

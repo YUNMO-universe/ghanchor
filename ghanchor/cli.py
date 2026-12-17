@@ -550,6 +550,15 @@ def cmd_doctor(args) -> int:
     return 0
 
 
+def cmd_gui(args) -> int:
+    try:
+        from .gui import main as gui_main
+    except Exception:
+        print("当前版本未包含图形界面，请使用桌面版 GHAanchor，或继续使用命令行子命令。")
+        return 2
+    return gui_main([])
+
+
 def cmd_service(args) -> int:
     if args.action == "install":
         ok, msg = svc.install(interval_minutes=args.every)
@@ -634,6 +643,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=12)
     p.add_argument("--quiet", action="store_true")
     p.set_defaults(func=cmd_export_hosts)
+
+    p = sub.add_parser("gui", help="打开桌面图形界面（独立软件模式）")
+    p.set_defaults(func=cmd_gui)
 
     p = sub.add_parser("service", help="注册/移除后台保活任务")
     p.add_argument("action", choices=["install", "uninstall", "status"])
